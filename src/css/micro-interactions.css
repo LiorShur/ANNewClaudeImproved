@@ -1,0 +1,779 @@
+/**
+ * Micro-Interactions & Animation Library
+ * Adds subtle, polished animations throughout the app
+ * 
+ * Features:
+ * - Button press effects
+ * - Card hover animations
+ * - Loading state transitions
+ * - Success/error feedback
+ * - Ripple effects
+ * - Page transitions
+ * 
+ * @file src/css/micro-interactions.css
+ * @version 1.0
+ */
+
+/* ==============================================
+   CSS CUSTOM PROPERTIES FOR ANIMATIONS
+   ============================================== */
+
+:root {
+  /* Timing */
+  --anim-fast: 150ms;
+  --anim-normal: 250ms;
+  --anim-slow: 350ms;
+  --anim-very-slow: 500ms;
+  
+  /* Easing */
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  
+  /* Scale */
+  --scale-press: 0.97;
+  --scale-hover: 1.02;
+  --scale-pop: 1.05;
+}
+
+/* ==============================================
+   BUTTON MICRO-INTERACTIONS
+   ============================================== */
+
+/* Base button with transitions */
+.btn,
+button:not(.no-animation) {
+  position: relative;
+  overflow: hidden;
+  transition: 
+    transform var(--anim-fast) var(--ease-out-expo),
+    box-shadow var(--anim-fast) ease,
+    background-color var(--anim-fast) ease;
+  will-change: transform;
+}
+
+/* Press effect */
+.btn:active:not(:disabled),
+button:not(.no-animation):active:not(:disabled) {
+  transform: scale(var(--scale-press));
+}
+
+/* Hover lift effect (non-touch devices) */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled):not(:active),
+  button:not(.no-animation):hover:not(:disabled):not(:active) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+  
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 4px 12px rgba(74, 124, 89, 0.3);
+  }
+}
+
+/* Ripple effect container */
+.ripple-container {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ripple animation */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  transform: scale(0);
+  animation: ripple-animation 0.6s ease-out;
+  pointer-events: none;
+}
+
+@keyframes ripple-animation {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* Success button state */
+.btn-success-state {
+  animation: success-pulse 0.4s var(--ease-out-expo);
+}
+
+@keyframes success-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* Loading button spinner */
+.btn-loading {
+  pointer-events: none;
+  position: relative;
+}
+
+.btn-loading::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  top: 50%;
+  left: 50%;
+  margin: -9px 0 0 -9px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ==============================================
+   CARD MICRO-INTERACTIONS
+   ============================================== */
+
+/* Card base */
+.card,
+.nav-card,
+.trail-card,
+.report-card,
+.stat-card {
+  transition: 
+    transform var(--anim-normal) var(--ease-out-expo),
+    box-shadow var(--anim-normal) ease;
+  will-change: transform, box-shadow;
+}
+
+/* Card hover (non-touch) */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover,
+  .nav-card:hover,
+  .trail-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+  }
+  
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* Card press (touch) */
+@media (hover: none) {
+  .card:active,
+  .nav-card:active,
+  .trail-card:active {
+    transform: scale(0.98);
+  }
+}
+
+/* Card appear animation */
+.card-appear {
+  animation: card-slide-up var(--anim-normal) var(--ease-out-expo) forwards;
+  opacity: 0;
+}
+
+@keyframes card-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Staggered card animation */
+.card-stagger:nth-child(1) { animation-delay: 0ms; }
+.card-stagger:nth-child(2) { animation-delay: 50ms; }
+.card-stagger:nth-child(3) { animation-delay: 100ms; }
+.card-stagger:nth-child(4) { animation-delay: 150ms; }
+.card-stagger:nth-child(5) { animation-delay: 200ms; }
+.card-stagger:nth-child(6) { animation-delay: 250ms; }
+
+/* ==============================================
+   INPUT MICRO-INTERACTIONS
+   ============================================== */
+
+/* Input focus animation */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  transition: 
+    border-color var(--anim-fast) ease,
+    box-shadow var(--anim-fast) ease,
+    transform var(--anim-fast) ease;
+}
+
+input:focus:not([type="checkbox"]):not([type="radio"]),
+select:focus,
+textarea:focus {
+  box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.2);
+}
+
+/* Input validation states */
+.input-valid {
+  border-color: var(--color-success) !important;
+  animation: input-valid-shake 0.3s var(--ease-out-expo);
+}
+
+.input-error {
+  border-color: var(--color-danger) !important;
+  animation: input-error-shake 0.4s ease;
+}
+
+@keyframes input-error-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+@keyframes input-valid-shake {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+
+/* Floating label animation */
+.floating-label-group {
+  position: relative;
+}
+
+.floating-label-group label {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: all var(--anim-fast) var(--ease-out-expo);
+  pointer-events: none;
+  color: #999;
+  background: white;
+  padding: 0 4px;
+}
+
+.floating-label-group input:focus + label,
+.floating-label-group input:not(:placeholder-shown) + label {
+  top: 0;
+  font-size: 12px;
+  color: var(--color-primary);
+}
+
+/* ==============================================
+   LOADING STATES
+   ============================================== */
+
+/* Spinner animation */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Pulse animation */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* Skeleton shimmer */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Bounce loading dots */
+.loading-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.loading-dots span {
+  width: 8px;
+  height: 8px;
+  background: var(--color-primary);
+  border-radius: 50%;
+  animation: bounce-dot 1.4s infinite ease-in-out both;
+}
+
+.loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+.loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+.loading-dots span:nth-child(3) { animation-delay: 0s; }
+
+@keyframes bounce-dot {
+  0%, 80%, 100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+/* ==============================================
+   FEEDBACK ANIMATIONS
+   ============================================== */
+
+/* Success checkmark */
+.success-checkmark {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: block;
+  stroke-width: 2;
+  stroke: var(--color-success);
+  stroke-miterlimit: 10;
+  animation: success-scale 0.3s ease-in-out 0.4s both;
+}
+
+.success-checkmark circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  stroke-width: 2;
+  stroke: var(--color-success);
+  fill: none;
+  animation: success-stroke 0.6s ease-in-out forwards;
+}
+
+.success-checkmark path {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: success-stroke 0.3s ease-in-out 0.6s forwards;
+}
+
+@keyframes success-stroke {
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes success-scale {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* Error shake */
+.error-shake {
+  animation: error-shake 0.6s ease;
+}
+
+@keyframes error-shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+  20%, 40%, 60%, 80% { transform: translateX(10px); }
+}
+
+/* Confetti burst (for achievements) */
+.confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 99999;
+  overflow: hidden;
+}
+
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--color-primary);
+  animation: confetti-fall 3s ease-out forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(-100%) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100vh) rotate(720deg);
+  }
+}
+
+/* ==============================================
+   MODAL & OVERLAY ANIMATIONS
+   ============================================== */
+
+/* Modal backdrop fade */
+.modal-backdrop {
+  transition: opacity var(--anim-normal) ease;
+}
+
+.modal-backdrop.entering {
+  opacity: 0;
+}
+
+.modal-backdrop.entered {
+  opacity: 1;
+}
+
+.modal-backdrop.exiting {
+  opacity: 0;
+}
+
+/* Modal content slide up */
+.modal-content {
+  transition: 
+    transform var(--anim-normal) var(--ease-out-expo),
+    opacity var(--anim-normal) ease;
+}
+
+.modal-content.entering {
+  opacity: 0;
+  transform: translateY(30px) scale(0.95);
+}
+
+.modal-content.entered {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.modal-content.exiting {
+  opacity: 0;
+  transform: translateY(-20px) scale(0.95);
+}
+
+/* Bottom sheet slide */
+.bottom-sheet {
+  transition: transform var(--anim-normal) var(--ease-out-expo);
+}
+
+.bottom-sheet.entering {
+  transform: translateY(100%);
+}
+
+.bottom-sheet.entered {
+  transform: translateY(0);
+}
+
+.bottom-sheet.exiting {
+  transform: translateY(100%);
+}
+
+/* ==============================================
+   LIST ITEM ANIMATIONS
+   ============================================== */
+
+/* List item enter */
+.list-item-enter {
+  animation: list-item-enter var(--anim-normal) var(--ease-out-expo);
+}
+
+@keyframes list-item-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* List item exit */
+.list-item-exit {
+  animation: list-item-exit var(--anim-normal) ease forwards;
+}
+
+@keyframes list-item-exit {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+    max-height: 200px;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(20px);
+    max-height: 0;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+/* Swipe to delete */
+.swipe-delete {
+  transition: transform var(--anim-fast) ease;
+}
+
+.swipe-delete.swiping {
+  transition: none;
+}
+
+.swipe-delete.deleted {
+  animation: swipe-away var(--anim-normal) ease forwards;
+}
+
+@keyframes swipe-away {
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+
+/* ==============================================
+   NAVIGATION ANIMATIONS
+   ============================================== */
+
+/* Nav link hover underline */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: var(--color-primary);
+  transition: all var(--anim-fast) var(--ease-out-expo);
+  transform: translateX(-50%);
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  width: 100%;
+}
+
+/* Bottom nav icon bounce */
+.nav-item-icon {
+  transition: transform var(--anim-fast) var(--ease-spring);
+}
+
+.nav-item:active .nav-item-icon {
+  transform: scale(0.9);
+}
+
+.nav-item.active .nav-item-icon {
+  animation: nav-bounce 0.4s var(--ease-spring);
+}
+
+@keyframes nav-bounce {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* ==============================================
+   TOGGLE & SWITCH ANIMATIONS
+   ============================================== */
+
+/* Toggle switch */
+.toggle-switch {
+  transition: background-color var(--anim-fast) ease;
+}
+
+.toggle-switch .toggle-knob {
+  transition: transform var(--anim-fast) var(--ease-spring);
+}
+
+.toggle-switch.active .toggle-knob {
+  transform: translateX(100%);
+}
+
+/* Checkbox tick */
+.checkbox-custom {
+  position: relative;
+}
+
+.checkbox-custom::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 6px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform var(--anim-fast) var(--ease-spring);
+}
+
+.checkbox-custom.checked::after {
+  transform: rotate(45deg) scale(1);
+}
+
+/* ==============================================
+   TRACKING ANIMATIONS
+   ============================================== */
+
+/* Recording pulse */
+.recording-indicator {
+  animation: recording-pulse 2s ease-in-out infinite;
+}
+
+@keyframes recording-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+  }
+}
+
+/* GPS accuracy ring */
+.gps-accuracy-ring {
+  animation: accuracy-pulse 3s ease-in-out infinite;
+}
+
+@keyframes accuracy-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.3; }
+  50% { transform: scale(1.1); opacity: 0.5; }
+}
+
+/* Route drawing animation */
+.route-path-animate {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: draw-route 2s ease-out forwards;
+}
+
+@keyframes draw-route {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ==============================================
+   BADGE & ACHIEVEMENT ANIMATIONS
+   ============================================== */
+
+/* Badge earn animation */
+.badge-earned {
+  animation: badge-pop 0.6s var(--ease-spring);
+}
+
+@keyframes badge-pop {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Level up animation */
+.level-up {
+  animation: level-up 1s var(--ease-out-expo);
+}
+
+@keyframes level-up {
+  0% { 
+    transform: scale(1); 
+    filter: brightness(1);
+  }
+  50% { 
+    transform: scale(1.1); 
+    filter: brightness(1.5);
+  }
+  100% { 
+    transform: scale(1); 
+    filter: brightness(1);
+  }
+}
+
+/* XP counter animation */
+.xp-gain {
+  animation: xp-float 1.5s ease-out forwards;
+}
+
+@keyframes xp-float {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50px);
+  }
+}
+
+/* ==============================================
+   REDUCED MOTION SUPPORT
+   ============================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  .ripple,
+  .confetti,
+  .pulse,
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+}
+
+/* ==============================================
+   UTILITY CLASSES
+   ============================================== */
+
+/* Fade utilities */
+.fade-in { animation: fade-in var(--anim-normal) ease; }
+.fade-out { animation: fade-out var(--anim-normal) ease; }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Slide utilities */
+.slide-up { animation: slide-up var(--anim-normal) var(--ease-out-expo); }
+.slide-down { animation: slide-down var(--anim-normal) var(--ease-out-expo); }
+.slide-left { animation: slide-left var(--anim-normal) var(--ease-out-expo); }
+.slide-right { animation: slide-right var(--anim-normal) var(--ease-out-expo); }
+
+@keyframes slide-up {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slide-down {
+  from { transform: translateY(-20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slide-left {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slide-right {
+  from { transform: translateX(-20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Scale utilities */
+.scale-in { animation: scale-in var(--anim-normal) var(--ease-spring); }
+.scale-out { animation: scale-out var(--anim-normal) ease; }
+
+@keyframes scale-in {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes scale-out {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(0.9); opacity: 0; }
+}
+
+/* No animation utility */
+.no-animation {
+  animation: none !important;
+  transition: none !important;
+}
